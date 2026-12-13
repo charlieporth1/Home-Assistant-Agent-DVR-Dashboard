@@ -1,0 +1,24 @@
+Can you make a custom dashboard for home assistant?
+Make it in this dir.
+I also want you to write a README.md and a AI-Changelog.md in this dir
+you should deploy on max-ubuntu-server to test
+Prompt me for max-ubuntu-servers creds if you don't have them
+max-ubuntu-server is accable via tailscale
+I want this dashboard to be a cusstom video 4x4 to 13x13 video display for each camera
+This dashboard should auto poluate the caermas
+This dashbaord should be able to move the camera around too
+There should be an option for live video and an option for still images taken at a inrernal the user can select
+the live video option should warn the user that this takes up cpu on both the nvr and home assisant
+the still image options should do this too but based on a internval
+The user should be able to click the image or video to enlarge and play a live video
+
+
+# Secondary
+
+fix the tab freezing issue.
+
+pubish git resullts and comments  
+
+## 
+# agy   --dangerously-skip-permissions
+# agy --conversation=5b7e5568-2a78-45df-b45d-a607ce87326c

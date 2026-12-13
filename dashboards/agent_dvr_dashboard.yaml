@@ -1,0 +1,35 @@
+title: Agent DVR
+views:
+  - title: Agent DVR Wall
+    path: wall
+    icon: mdi:cctv
+    panel: true
+    cards:
+      - type: custom:agent-dvr-wall-card
+        title: Agent DVR Camera Wall
+        default_grid: 4
+        default_mode: still
+        default_interval: 10
+        source_filter: agent_dvr
+        agent_dvr_pattern: desktop_ru7renf|agent_dvr
+        exclude_patterns:
+          - roomba_map
+        hide_unavailable: true
+        storage_key: agent_dvr_wall_main_v1
+
+  - title: All Cameras
+    path: all-cameras
+    icon: mdi:grid
+    panel: true
+    cards:
+      - type: custom:agent-dvr-wall-card
+        title: All Cameras Wall
+        default_grid: 5
+        default_mode: still
+        default_interval: 15
+        source_filter: all
+        agent_dvr_pattern: desktop_ru7renf|agent_dvr
+        exclude_patterns:
+          - roomba_map
+        hide_unavailable: true
+        storage_key: agent_dvr_wall_all_v1
