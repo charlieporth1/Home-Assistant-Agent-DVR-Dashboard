@@ -1,3 +1,6 @@
+kiosk_mode:
+  kiosk: true
+
 title: Agent DVR
 views:
   - title: Agent DVR Wall

@@ -5,7 +5,7 @@ set -euo pipefail
 HOST="${HA_HOST:-charlieporth1@100.123.122.46}"
 CONTAINER="${HA_CONTAINER:-home-assistant}"
 HA_CONFIG_DIR="${HA_CONFIG_DIR:-/mnt/HDD/var/lib/docker/volumes/ha-config/_data}"
-CARD_VERSION="1.0.0"
+CARD_VERSION="1.2.0"
 
 # Avoid Tailscale WireGuard MTU blackholes on post-quantum KEX and stale ControlMaster sockets
 SSH_OPTS=(-o ControlPath=none -o KexAlgorithms=curve25519-sha256 -o GSSAPIAuthentication=no -o ConnectTimeout=10)

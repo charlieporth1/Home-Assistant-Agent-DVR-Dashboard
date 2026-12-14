@@ -21,6 +21,9 @@ A custom, zero-dependency Home Assistant Lovelace dashboard and Web Component ca
   - Clicking any camera tile (whether in Still Images or Live Video mode) opens a full-screen lightbox that immediately streams **live video** via Home Assistant's `<ha-camera-stream>` (with automatic MJPEG `/api/camera_proxy_stream/` fallback).
   - Includes keyboard navigation (`←`, `→`, `Esc`), **Details** (`hass-more-info`), and **PTZ controls** when available.
   - Background grid snapshot refreshes pause automatically while a camera is enlarged.
+- **Kiosk Mode & Fullscreen**
+  - The YAML dashboard enables Home Assistant `kiosk_mode` (`kiosk: true`) so the HA top header and sidebar hide automatically on load (requires the `kiosk-mode` Lovelace resource, already installed on `max-ubuntu-server`).
+  - Click **⛶ Fullscreen** (or press `F`) to enter native browser fullscreen, **◰ Kiosk View** (or press `K`) to hide the card toolbar/footer into a hover-reveal corner pill, and **☰ HA Menu** to toggle `?disable_km` whenever you want the Home Assistant sidebar/header back.
 - **Anti-Tab-Freeze Architecture**
   - Strict camera-only entity-diff memoization ignores unrelated Home Assistant state updates so the grid never rebuilds on background `hass` ticks.
   - Staggered off-DOM snapshot preloading (max 4 concurrent requests) prevents HTTP connection-pool exhaustion and tile flicker.

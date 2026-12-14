@@ -22,7 +22,7 @@
  * Zero external dependencies.
  */
 
-const CARD_VERSION = "1.0.0";
+const CARD_VERSION = "1.2.0";
 const MIN_GRID = 4;
 const MAX_GRID = 13;
 const DEFAULT_GRID = 4;
@@ -64,6 +64,94 @@ const STYLES = `
     flex-direction: column;
     gap: 10px;
     overflow: hidden;
+    position: relative;
+  }
+
+  /* Fullscreen & Kiosk Minimal Chrome Mode */
+  :host(:fullscreen),
+  :host(:-webkit-full-screen),
+  :host(.ad-css-fullscreen) {
+    width: 100vw;
+    height: 100dvh;
+    background: #090b10;
+    overflow: auto;
+  }
+
+  :host(.ad-css-fullscreen) {
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+      env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  }
+
+  :host(:fullscreen) ha-card,
+  :host(:-webkit-full-screen) ha-card,
+  :host(.ad-css-fullscreen) ha-card,
+  ha-card.ad-kiosk-ui {
+    min-height: 100dvh;
+    border: none;
+    border-radius: 0;
+    background: #090b10;
+  }
+
+  ha-card.ad-kiosk-ui {
+    padding: 4px;
+    gap: 4px;
+  }
+
+  ha-card.ad-kiosk-ui .ad-toolbar,
+  ha-card.ad-kiosk-ui .ad-footer {
+    display: none;
+  }
+
+  ha-card.ad-kiosk-ui .ad-banner:not(.level-high) {
+    display: none;
+  }
+
+  .ad-kiosk-fab {
+    display: none;
+    position: fixed;
+    top: calc(8px + env(safe-area-inset-top, 0px));
+    right: calc(8px + env(safe-area-inset-right, 0px));
+    z-index: 9000;
+    gap: 6px;
+    align-items: center;
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: rgba(10, 13, 20, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    backdrop-filter: blur(6px);
+    opacity: 0.35;
+    transition: opacity 0.2s ease, background 0.2s ease;
+  }
+
+  ha-card.ad-kiosk-ui .ad-kiosk-fab {
+    display: inline-flex;
+  }
+
+  .ad-kiosk-fab:hover,
+  .ad-kiosk-fab:focus-within {
+    opacity: 1;
+    background: rgba(15, 20, 30, 0.94);
+  }
+
+  @media (hover: none) {
+    .ad-kiosk-fab {
+      opacity: 0.85;
+    }
+  }
+
+  .ad-mobile-toggle {
+    display: none;
+  }
+
+  .ad-toolbar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
   }
 
   /* Toolbar */
@@ -670,13 +758,105 @@ const STYLES = `
     border-radius: 10px;
   }
 
+  .ad-btn,
+  .ad-segmented button,
+  .ad-tile,
+  .ad-tile-btn {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   @media (max-width: 720px) {
+    ha-card {
+      padding: 8px 8px calc(10px + env(safe-area-inset-bottom, 0px));
+      gap: 8px;
+    }
     .ad-toolbar {
       flex-direction: column;
       align-items: stretch;
+      gap: 8px;
+    }
+    .ad-title {
+      font-size: 14px;
+    }
+    .ad-subtitle {
+      font-size: 11px;
+    }
+    .ad-mobile-toggle {
+      display: inline-flex;
+      flex-shrink: 0;
     }
     .ad-controls {
       justify-content: flex-start;
+      gap: 6px;
+    }
+    .ad-controls.mobile-collapsed {
+      display: none;
+    }
+    .ad-btn,
+    .ad-segmented button {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .ad-select,
+    .ad-input {
+      min-height: 34px;
+      font-size: 13px;
+    }
+    .ad-input.search {
+      flex: 1 1 140px;
+      width: auto;
+    }
+    .ad-tile-btn {
+      min-width: 32px;
+      min-height: 30px;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ad-banner {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      padding: 7px 10px;
+      font-size: 11px;
+    }
+    .ad-footer {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      font-size: 11px;
+    }
+    .ad-pagination {
+      flex-wrap: wrap;
+      justify-content: space-between;
+    }
+    .ad-modal-backdrop {
+      padding: env(safe-area-inset-top, 6px) 6px env(safe-area-inset-bottom, 6px);
+    }
+    .ad-modal {
+      width: 100%;
+      max-height: calc(100dvh - 12px);
+      border-radius: 12px;
+    }
+    .ad-modal-header {
+      flex-wrap: wrap;
+      padding: 10px 12px;
+    }
+    .ad-modal-body {
+      min-height: 220px;
+      max-height: 60dvh;
+    }
+    .ad-modal-footer {
+      padding: 10px 12px;
+      justify-content: center;
+    }
+    .ad-ptz-pad .ad-btn {
+      min-width: 42px;
+      min-height: 40px;
+      font-size: 15px;
     }
   }
 `;
@@ -797,6 +977,11 @@ class AgentDvrWallCard extends HTMLElement {
     this._showAllRows = false;
     this._showEmptySlots = false;
     this._hideUnavailable = true;
+    this._kioskUi = false;
+    this._isFullscreen = false;
+    this._mobileFit = true; // Auto-fit 2-col portrait / 3-col landscape on small mobile screens
+    this._mobileControlsOpen = false;
+    this._isMobileViewport = typeof window !== "undefined" && Number(window.innerWidth) > 0 && window.innerWidth <= 720;
     this._page = 0;
 
     // Persisted camera order
@@ -821,6 +1006,8 @@ class AgentDvrWallCard extends HTMLElement {
 
     this._onVisibilityChange = this._handleVisibilityChange.bind(this);
     this._onKeyDown = this._handleKeyDown.bind(this);
+    this._onFullscreenChange = this._handleFullscreenChange.bind(this);
+    this._onResize = this._handleResize.bind(this);
   }
 
   static getStubConfig() {
@@ -844,6 +1031,7 @@ class AgentDvrWallCard extends HTMLElement {
       agent_dvr_pattern: "desktop_ru7renf|agent_dvr",
       exclude_patterns: ["roomba_map"],
       hide_unavailable: true,
+      kiosk_ui: false,
       storage_key: "agent_dvr_wall_v1",
       ...config,
     };
@@ -853,6 +1041,7 @@ class AgentDvrWallCard extends HTMLElement {
     this._intervalSec = clampInterval(this._config.default_interval);
     this._sourceFilter = this._config.source_filter || "all";
     this._hideUnavailable = this._config.hide_unavailable !== false;
+    this._kioskUi = Boolean(this._config.kiosk_ui);
 
     this._loadPreferences();
     if (this._hass) {
@@ -868,7 +1057,13 @@ class AgentDvrWallCard extends HTMLElement {
     if (typeof document !== "undefined") {
       document.addEventListener("visibilitychange", this._onVisibilityChange);
       document.addEventListener("keydown", this._onKeyDown);
+      document.addEventListener("fullscreenchange", this._onFullscreenChange);
+      document.addEventListener("webkitfullscreenchange", this._onFullscreenChange);
       this._tabHidden = Boolean(document.hidden);
+    }
+    if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+      window.addEventListener("resize", this._onResize);
+      window.addEventListener("orientationchange", this._onResize);
     }
     if (!this._initialized) {
       this._buildShell();
@@ -884,6 +1079,12 @@ class AgentDvrWallCard extends HTMLElement {
     if (typeof document !== "undefined") {
       document.removeEventListener("visibilitychange", this._onVisibilityChange);
       document.removeEventListener("keydown", this._onKeyDown);
+      document.removeEventListener("fullscreenchange", this._onFullscreenChange);
+      document.removeEventListener("webkitfullscreenchange", this._onFullscreenChange);
+    }
+    if (typeof window !== "undefined" && typeof window.removeEventListener === "function") {
+      window.removeEventListener("resize", this._onResize);
+      window.removeEventListener("orientationchange", this._onResize);
     }
     this._stopSnapshotTimer();
     this._teardownAllLiveStreams();
@@ -1090,22 +1291,34 @@ class AgentDvrWallCard extends HTMLElement {
 
     this.shadowRoot.innerHTML = `
       <style>${STYLES}</style>
-      <ha-card>
+      <ha-card id="ad-card">
+        <!-- Floating Kiosk Controls (shown when controls are hidden) -->
+        <div class="ad-kiosk-fab" id="ad-kiosk-fab">
+          <button type="button" id="btn-fab-controls" class="ad-btn" title="Show toolbar controls (K)">⚙ Controls</button>
+          <button type="button" id="btn-fab-fullscreen" class="ad-btn" title="Toggle fullscreen (F)">⛶ Fullscreen</button>
+          <button type="button" id="btn-fab-ha-menu" class="ad-btn" title="Toggle Home Assistant header & sidebar">☰ HA Menu</button>
+        </div>
+
         <div class="ad-toolbar">
-          <div class="ad-title-group">
-            <div class="ad-icon-badge" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M23 7l-7 5 7 5V7z"></path>
-                <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
-              </svg>
+          <div class="ad-toolbar-head">
+            <div class="ad-title-group">
+              <div class="ad-icon-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M23 7l-7 5 7 5V7z"></path>
+                  <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+                </svg>
+              </div>
+              <div>
+                <div class="ad-title" id="ad-title">${escapeHtml(this._config.title || "Agent DVR Camera Wall")}</div>
+                <div class="ad-subtitle" id="ad-subtitle">Auto-populating cameras…</div>
+              </div>
             </div>
-            <div>
-              <div class="ad-title" id="ad-title">${escapeHtml(this._config.title || "Agent DVR Camera Wall")}</div>
-              <div class="ad-subtitle" id="ad-subtitle">Auto-populating cameras…</div>
-            </div>
+            <button type="button" id="btn-mobile-controls" class="ad-btn ad-mobile-toggle" aria-expanded="false">
+              ⚙ Controls
+            </button>
           </div>
 
-          <div class="ad-controls">
+          <div class="ad-controls mobile-collapsed" id="ad-controls">
             <!-- Mode Switcher -->
             <div class="ad-segmented" role="group" aria-label="Stream Mode">
               <button type="button" id="btn-mode-still" class="active" title="Periodic still snapshots (lower CPU)">
@@ -1157,6 +1370,20 @@ class AgentDvrWallCard extends HTMLElement {
 
             <button type="button" id="btn-reset-order" class="ad-btn" title="Reset custom camera order" style="display:none;">
               ↺ Reset Order
+            </button>
+
+            <!-- Kiosk / Fullscreen / Mobile Fit Controls -->
+            <button type="button" id="btn-mobile-fit" class="ad-btn ad-mobile-toggle" title="Switch between mobile-friendly columns and full N×N matrix">
+              📱 Mobile Fit
+            </button>
+            <button type="button" id="btn-kiosk-ui" class="ad-btn" title="Hide toolbar for edge-to-edge kiosk view (K)">
+              ◰ Kiosk View
+            </button>
+            <button type="button" id="btn-fullscreen" class="ad-btn" title="Enter or exit browser fullscreen (F)">
+              ⛶ Fullscreen
+            </button>
+            <button type="button" id="btn-ha-menu" class="ad-btn" title="Show or hide Home Assistant header & sidebar">
+              ☰ HA Menu
             </button>
           </div>
         </div>
@@ -1269,6 +1496,41 @@ class AgentDvrWallCard extends HTMLElement {
       this._customOrder = [];
       this._saveOrder();
       this._syncFromHass(true);
+    });
+
+    $("btn-kiosk-ui").addEventListener("click", () => {
+      this._toggleKioskUi();
+    });
+
+    $("btn-mobile-controls").addEventListener("click", () => {
+      this._mobileControlsOpen = !this._mobileControlsOpen;
+      this._renderToolbarState();
+    });
+
+    $("btn-mobile-fit").addEventListener("click", () => {
+      this._mobileFit = !this._mobileFit;
+      this._renderToolbarState();
+      this._renderGrid(true);
+    });
+
+    $("btn-fab-controls").addEventListener("click", () => {
+      this._toggleKioskUi(false);
+    });
+
+    $("btn-fullscreen").addEventListener("click", () => {
+      this._toggleFullscreen();
+    });
+
+    $("btn-fab-fullscreen").addEventListener("click", () => {
+      this._toggleFullscreen();
+    });
+
+    $("btn-ha-menu").addEventListener("click", () => {
+      this._toggleHaKioskMode();
+    });
+
+    $("btn-fab-ha-menu").addEventListener("click", () => {
+      this._toggleHaKioskMode();
     });
 
     $("chk-hide-offline").addEventListener("change", (e) => {
@@ -1399,6 +1661,47 @@ class AgentDvrWallCard extends HTMLElement {
     $("chk-hide-offline").checked = this._hideUnavailable;
     $("chk-show-all").checked = this._showAllRows;
     $("chk-empty-slots").checked = this._showEmptySlots;
+
+    const card = $("ad-card");
+    if (card) card.classList.toggle("ad-kiosk-ui", this._kioskUi);
+    const fsLabel = this._isFullscreen ? "✕ Exit Fullscreen" : "⛶ Fullscreen";
+    const btnFs = $("btn-fullscreen");
+    if (btnFs) {
+      btnFs.textContent = fsLabel;
+      btnFs.classList.toggle("active", this._isFullscreen);
+    }
+    const btnFabFs = $("btn-fab-fullscreen");
+    if (btnFabFs) btnFabFs.textContent = fsLabel;
+
+    const btnKiosk = $("btn-kiosk-ui");
+    if (btnKiosk) btnKiosk.classList.toggle("active", this._kioskUi);
+
+    const isHaKioskDisabled =
+      typeof window !== "undefined" &&
+      window.location &&
+      typeof window.location.search === "string" &&
+      window.location.search.includes("disable_km");
+    const haMenuLabel = isHaKioskDisabled ? "◰ HA Kiosk" : "☰ HA Menu";
+    const btnHaMenu = $("btn-ha-menu");
+    if (btnHaMenu) btnHaMenu.textContent = haMenuLabel;
+    const btnFabHaMenu = $("btn-fab-ha-menu");
+    if (btnFabHaMenu) btnFabHaMenu.textContent = haMenuLabel;
+
+    const controlsEl = $("ad-controls");
+    if (controlsEl) controlsEl.classList.toggle("mobile-collapsed", !this._mobileControlsOpen);
+    const btnMobCtrl = $("btn-mobile-controls");
+    if (btnMobCtrl) {
+      btnMobCtrl.classList.toggle("active", this._mobileControlsOpen);
+      btnMobCtrl.textContent = this._mobileControlsOpen ? "✕ Hide Controls" : "⚙ Controls";
+      btnMobCtrl.setAttribute("aria-expanded", String(this._mobileControlsOpen));
+    }
+    const btnMobFit = $("btn-mobile-fit");
+    if (btnMobFit) {
+      btnMobFit.classList.toggle("active", this._mobileFit);
+      btnMobFit.textContent = this._mobileFit
+        ? `📱 Mobile (${this._getEffectiveCols()}-col)`
+        : `▦ Full ${this._gridSize}×${this._gridSize}`;
+    }
   }
 
   _renderCpuBanner() {
@@ -1456,12 +1759,24 @@ class AgentDvrWallCard extends HTMLElement {
   // Grid Rendering (Minimized DOM Churn)
   // ---------------------------------------------------------------------------
 
+  _getEffectiveCols() {
+    if (this._isMobileViewport && this._mobileFit) {
+      const w = typeof window !== "undefined" ? Number(window.innerWidth) || 0 : 0;
+      const h = typeof window !== "undefined" ? Number(window.innerHeight) || 0 : 0;
+      const isLandscape = w > h && w >= 520;
+      return isLandscape ? Math.min(3, this._gridSize) : Math.min(2, this._gridSize);
+    }
+    return this._gridSize;
+  }
+
   _renderGrid(forceRebuild) {
     const grid = this.shadowRoot.getElementById("ad-grid");
     if (!grid) return;
 
     const visible = this._getVisibleCameras();
+    const effectiveCols = this._getEffectiveCols();
     const signature = [
+      effectiveCols,
       this._gridSize,
       this._mode,
       this._showAllRows ? 1 : 0,
@@ -1470,8 +1785,8 @@ class AgentDvrWallCard extends HTMLElement {
       visible.map((c) => c.entity_id).join(","),
     ].join("|");
 
-    grid.style.setProperty("--ad-cols", String(this._gridSize));
-    grid.classList.toggle("dense", this._gridSize >= 8);
+    grid.style.setProperty("--ad-cols", String(effectiveCols));
+    grid.classList.toggle("dense", effectiveCols >= 8);
     grid.classList.toggle("ad-rearrange-active", this._rearrangeMode);
 
     if (!forceRebuild && signature === this._lastGridSignature) {
@@ -1973,6 +2288,30 @@ class AgentDvrWallCard extends HTMLElement {
         }
       });
     });
+
+    // Mobile swipe left/right on enlarged stream to navigate Prev/Next camera
+    let touchStartX = null;
+    let touchStartY = null;
+    host.addEventListener("touchstart", (e) => {
+      if (e.touches && e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+    host.addEventListener("touchend", (e) => {
+      if (touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      touchStartX = null;
+      touchStartY = null;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0 && idx >= 0 && idx < this._cameraList.length - 1) {
+          this._openEnlargedModal(this._cameraList[idx + 1].entity_id);
+        } else if (dx > 0 && idx > 0) {
+          this._openEnlargedModal(this._cameraList[idx - 1].entity_id);
+        }
+      }
+    }, { passive: true });
   }
 
   _closeEnlargedModal(resumeRefresh) {
@@ -1985,6 +2324,93 @@ class AgentDvrWallCard extends HTMLElement {
     this._confirmLiveOpen = false;
     if (resumeRefresh && this._mode === "still") {
       this._refreshAllSnapshots(false);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Fullscreen & Kiosk Mode Helpers
+  // ---------------------------------------------------------------------------
+
+  _toggleKioskUi(force) {
+    this._kioskUi = typeof force === "boolean" ? force : !this._kioskUi;
+    this._renderToolbarState();
+  }
+
+  _toggleFullscreen() {
+    if (typeof document === "undefined") return;
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (fsEl) {
+      const exitFn = document.exitFullscreen || document.webkitExitFullscreen;
+      if (exitFn) {
+        Promise.resolve(exitFn.call(document)).catch(() => {});
+      }
+      this.classList.remove("ad-css-fullscreen");
+      this._isFullscreen = false;
+      this._renderToolbarState();
+      return;
+    }
+    if (this.classList.contains("ad-css-fullscreen")) {
+      this.classList.remove("ad-css-fullscreen");
+      this._isFullscreen = false;
+      this._renderToolbarState();
+      return;
+    }
+    const reqFn = this.requestFullscreen || this.webkitRequestFullscreen;
+    if (reqFn) {
+      try {
+        const maybePromise = reqFn.call(this);
+        if (maybePromise && typeof maybePromise.catch === "function") {
+          maybePromise.catch(() => {
+            // Fallback for iOS Safari / HA Mobile App where Fullscreen API rejects
+            this.classList.add("ad-css-fullscreen");
+            this._isFullscreen = true;
+            this._renderToolbarState();
+          });
+        }
+        this._isFullscreen = true;
+        this._renderToolbarState();
+        return;
+      } catch (_) {
+        // Fall through to CSS fullscreen
+      }
+    }
+    // CSS fullscreen fallback for iOS Safari & HA Companion App
+    this.classList.add("ad-css-fullscreen");
+    this._isFullscreen = true;
+    this._renderToolbarState();
+  }
+
+  _handleFullscreenChange() {
+    if (typeof document === "undefined") return;
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    this._isFullscreen = Boolean(fsEl) || this.classList.contains("ad-css-fullscreen");
+    this._renderToolbarState();
+  }
+
+  _handleResize() {
+    if (typeof window === "undefined") return;
+    const isMob = Number(window.innerWidth) > 0 && window.innerWidth <= 720;
+    const prevCols = this._getEffectiveCols();
+    this._isMobileViewport = isMob;
+    const nextCols = this._getEffectiveCols();
+    if (prevCols !== nextCols) {
+      this._renderToolbarState();
+      this._renderGrid(true);
+    }
+  }
+
+  _toggleHaKioskMode() {
+    if (typeof window === "undefined" || !window.location) return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("disable_km")) {
+        url.searchParams.delete("disable_km");
+      } else {
+        url.searchParams.set("disable_km", "");
+      }
+      window.location.assign(url.toString());
+    } catch (_) {
+      // Ignore invalid URL environments (e.g. tests)
     }
   }
 
@@ -2008,17 +2434,31 @@ class AgentDvrWallCard extends HTMLElement {
   }
 
   _handleKeyDown(e) {
-    if (!this._enlargedEntityId && !this._confirmLiveOpen) return;
-    if (e.key === "Escape") {
-      this._closeEnlargedModal(true);
-    } else if (this._enlargedEntityId && e.key === "ArrowLeft") {
-      const idx = this._cameraList.findIndex((c) => c.entity_id === this._enlargedEntityId);
-      if (idx > 0) this._openEnlargedModal(this._cameraList[idx - 1].entity_id);
-    } else if (this._enlargedEntityId && e.key === "ArrowRight") {
-      const idx = this._cameraList.findIndex((c) => c.entity_id === this._enlargedEntityId);
-      if (idx >= 0 && idx < this._cameraList.length - 1) {
-        this._openEnlargedModal(this._cameraList[idx + 1].entity_id);
+    const tag = e.target && e.target.tagName ? e.target.tagName.toUpperCase() : "";
+    const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+
+    if (this._enlargedEntityId || this._confirmLiveOpen) {
+      if (e.key === "Escape") {
+        this._closeEnlargedModal(true);
+      } else if (this._enlargedEntityId && e.key === "ArrowLeft") {
+        const idx = this._cameraList.findIndex((c) => c.entity_id === this._enlargedEntityId);
+        if (idx > 0) this._openEnlargedModal(this._cameraList[idx - 1].entity_id);
+      } else if (this._enlargedEntityId && e.key === "ArrowRight") {
+        const idx = this._cameraList.findIndex((c) => c.entity_id === this._enlargedEntityId);
+        if (idx >= 0 && idx < this._cameraList.length - 1) {
+          this._openEnlargedModal(this._cameraList[idx + 1].entity_id);
+        }
       }
+      return;
+    }
+
+    if (isTyping || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "f" || e.key === "F") {
+      e.preventDefault();
+      this._toggleFullscreen();
+    } else if (e.key === "k" || e.key === "K") {
+      e.preventDefault();
+      this._toggleKioskUi();
     }
   }
 }

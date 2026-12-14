@@ -19,6 +19,9 @@ fix the tab freezing issue.
 
 pubish git resullts and comments  
 
+can you make the dashboards work on mobile
+
+Can you make it gointo kiasok mode / full screen 
 ## 
 # agy   --dangerously-skip-permissions
 # agy --conversation=5b7e5568-2a78-45df-b45d-a607ce87326c

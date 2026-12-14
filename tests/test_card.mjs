@@ -477,4 +477,74 @@ test("anti-freeze memoization skips re-renders on unrelated hass entity updates"
   card.disconnectedCallback();
 });
 
+test("toggles Kiosk View and browser Fullscreen cleanly", () => {
+  let fsRequested = false;
+  let fsExited = false;
+  document.fullscreenElement = null;
+  document.exitFullscreen = () => {
+    fsExited = true;
+    document.fullscreenElement = null;
+  };
+
+  const card = new AgentDvrWallCard();
+  card.requestFullscreen = () => {
+    fsRequested = true;
+    document.fullscreenElement = card;
+  };
+  card.setConfig({ source_filter: "all" });
+  card.connectedCallback();
+  card.hass = makeMockHass();
+
+  // Toggle Kiosk UI
+  assert.equal(card._kioskUi, false);
+  card._toggleKioskUi();
+  assert.equal(card._kioskUi, true);
+  assert.ok(card.shadowRoot.getElementById("ad-card").classList.contains("ad-kiosk-ui"));
+  card._toggleKioskUi(false);
+  assert.equal(card._kioskUi, false);
+
+  // Toggle Fullscreen on and off
+  card._toggleFullscreen();
+  assert.equal(fsRequested, true);
+  assert.equal(card._isFullscreen, true);
+  card._toggleFullscreen();
+  assert.equal(fsExited, true);
+  assert.equal(card._isFullscreen, false);
+
+  card.disconnectedCallback();
+});
+
+test("supports mobile column auto-fit and iOS CSS fullscreen fallback", () => {
+  window.innerWidth = 390;
+  window.innerHeight = 844;
+  document.fullscreenElement = null;
+
+  const card = new AgentDvrWallCard();
+  // No native requestFullscreen (like iOS Safari / HA iOS Companion App)
+  card.requestFullscreen = undefined;
+  card.setConfig({ source_filter: "all", default_grid: 6 });
+  card.connectedCallback();
+  card.hass = makeMockHass();
+
+  // Portrait mobile defaults to 2 columns with Mobile Fit on
+  assert.equal(card._isMobileViewport, true);
+  assert.equal(card._getEffectiveCols(), 2);
+
+  // Turning Mobile Fit off restores full 6x6 matrix
+  card._mobileFit = false;
+  assert.equal(card._getEffectiveCols(), 6);
+
+  // Fullscreen falls back cleanly to CSS fullscreen on iOS
+  card._toggleFullscreen();
+  assert.equal(card._isFullscreen, true);
+  assert.ok(card.classList.contains("ad-css-fullscreen"));
+  card._toggleFullscreen();
+  assert.equal(card._isFullscreen, false);
+  assert.ok(!card.classList.contains("ad-css-fullscreen"));
+
+  window.innerWidth = 1440;
+  window.innerHeight = 900;
+  card.disconnectedCallback();
+});
+
 console.log(`\nAll ${passed} tests passed!`);

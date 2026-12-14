@@ -2,6 +2,33 @@
 
 Changes made to this project with AI assistance (Antigravity).
 
+## 1.2.0 (2026-12-14): Mobile & Touch Support (iOS/Android & HA Companion App)
+
+**Request:** Make both dashboards work smoothly on mobile.
+
+- **Responsive Mobile Layout (`www/agent-dvr-dashboard-card.js`):**
+  - Added automatic mobile column fitting (`_getEffectiveCols`: 2-col portrait / 3-col landscape on screens `≤ 720px`) with a **📱 Mobile Fit** toggle so users can switch between comfortable phone viewing and the full `4×4`–`13×13` matrix anytime.
+  - Added a collapsible **⚙ Controls** toolbar toggle on mobile so controls stay tucked out of the way until tapped.
+  - Added **CSS Fullscreen fallback** (`:host(.ad-css-fullscreen)` with `100dvh` and `env(safe-area-inset-*)`) so **⛶ Fullscreen** works on iOS Safari and the Home Assistant iOS/Android Companion Apps where native `requestFullscreen()` is unsupported.
+  - Added touch swipe left/right on the enlarged live video modal to navigate Previous/Next camera, larger touch targets (`min-height: 36px`, `touch-action: manipulation`), and `@media (hover: none)` visibility for the floating kiosk pill.
+- **Tests & Deployment:**
+  - Added mobile column auto-fit and iOS CSS fullscreen fallback unit test (`tests/test_card.mjs` — 11/11 passing).
+  - Bumped `CARD_VERSION` to `1.2.0` and deployed to `max-ubuntu-server`.
+
+## 1.1.0 (2026-12-14): Kiosk Mode & Native Fullscreen Support
+
+**Request:** Make the Agent DVR dashboard go into kiosk mode / full screen.
+
+- **Home Assistant Kiosk Mode (`dashboards/agent_dvr_dashboard.yaml`):**
+  - Enabled `kiosk_mode: { kiosk: true }` at the dashboard root so Home Assistant's installed `kiosk-mode` integration automatically hides the top header and sidebar when opening the Agent DVR dashboard.
+- **In-Card Fullscreen & Edge-to-Edge Kiosk View (`www/agent-dvr-dashboard-card.js`):**
+  - Added **⛶ Fullscreen** (`requestFullscreen` / `exitFullscreen` with `fullscreenchange` sync and `F` keyboard shortcut) to put the camera wall into true browser fullscreen.
+  - Added **◰ Kiosk View** (`ad-kiosk-ui`, `kiosk_ui` YAML option, and `K` keyboard shortcut) to collapse the toolbar, footer, and non-critical banners into a subtle hover-reveal floating pill in the top-right corner so cameras fill 100% of the viewport.
+  - Added **☰ HA Menu** toggle (`?disable_km`) in both the toolbar and floating kiosk pill so users can bring back or re-hide the Home Assistant sidebar/header in one click.
+- **Tests & Deployment (`tests/test_card.mjs`, `scripts/deploy.sh`, `README.md`):**
+  - Added unit test verifying Kiosk View (`ad-kiosk-ui`) and native Fullscreen toggle behavior (10/10 tests passing).
+  - Bumped `CARD_VERSION` to `1.1.0` and re-deployed to `max-ubuntu-server`.
+
 ## 1.0.0 (2026-12-12): Initial Agent DVR Camera Wall Dashboard & deployment to `max-ubuntu-server`
 
 **Request:** Create a custom Home Assistant dashboard in this directory with `README.md` and `AI-Changelog.md`, deploy to `max-ubuntu-server` via Tailscale to test, featuring an auto-populated 4×4 to 13×13 camera display, ability to move cameras around, selectable Live Video and interval-based Still Images modes with CPU warnings for both the NVR and Home Assistant, and click-to-enlarge live video playback.
